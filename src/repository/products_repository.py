@@ -50,4 +50,3 @@ class ProductsRepository:
             rows = cur.fetchall()
            
         return {row[0] for row in rows}
-

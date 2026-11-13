@@ -16,62 +16,58 @@ class CatalogWindow:
         self.root.iconbitmap('resources/Чудо Обувь.ico')
 
         self.build_header()
-        self.build_catalog()
+        self.catalog_build()
     
     def build_header(self):
-        """Шапка с логотипом и заголовком"""
-        header = tk.Frame(self.root, bg=BG_SECONDARY, height=90)
-        header.pack(fill='x', side='top')
-        header.pack_propagate(False)  # фиксируем высоту
-        
-        # Логотип
-        logo_path = os.path.join('resources', 'logo.png')
-        if os.path.exists(logo_path):
-            img = Image.open(logo_path)
-            img = img.resize((180, 70), Image.LANCZOS)
-            self.logo = ImageTk.PhotoImage(img)
-            tk.Label(header, image=self.logo, bg=BG_SECONDARY).pack(
-                side='left', padx=20, pady=10
-            )
-        
-        # Заголовок
-        tk.Label(
-            header,
-            text="Каталог обуви",
-            font=FONT_TITLE,
-            bg=BG_SECONDARY,
-            fg='#000000'
-        ).pack(side='left', padx=10)
+            """Шапка с логотипом и кнопками взаимодействия"""
+            header = tk.Frame(self.root , bg=BG_SECONDARY , height=80)
+            header.pack(fill='x' , side='top')
     
-    def build_catalog(self):
-        """Скроллируемая область с карточками"""
-        # Контейнер
-        container = tk.Frame(self.root, bg=BG_PRIMARY)
-        container.pack(fill='both', expand=True)
+            # ЛЕвая часть
+            self.img_logo = loader_image("resources/Чудо Обувь.png" , (50,50))
+            tk.Label(master=header, image=self.img_logo , bg=BG_SECONDARY).pack(side='left' , padx=10 , fill='y')
+    
+            # Центральная панель с фильтрацияей
+            control_panel = tk.Frame(master=header, bg=BG_SECONDARY)
+            control_panel.pack(side='left',fill='both',padx=10 , expand=True)
+    
+            # Левая панель с ФИО
+            fio_user = 'Фамилия И.О.'
+            fio_role_txt = 'Роль Пользов'
+            fio_frame = tk.Frame(master=header , bg=BG_SECONDARY)
+            fio_frame.pack(side='right',fill='y',padx=10)
+            fio_name_user = tk.Label(master=fio_frame , bg=BG_SECONDARY , text=fio_user , font=FONT_BOLD)
+            fio_name_user.pack(side='top',pady=5)
+            fio_role_user = tk.Label(master=fio_frame ,text=fio_role_txt ,font=FONT , bg=BG_SECONDARY)
+            fio_role_user.pack(side='bottom')
+    
+    def catalog_build(self):
+        """Скроллируеммый каталог карточек"""
+        container = tk.Frame(self.root , bg=BG_PRIMARY)
+        container.pack(fill='both' , expand=True)
+       
+        canvas = tk.Canvas(master=container , bg=BG_PRIMARY)
+        scrollbar = tk.Scrollbar(master=container , orient='vertical' ,command=canvas.yview)
         
-        # Canvas + Scrollbar
-        canvas = tk.Canvas(container, bg=BG_PRIMARY, highlightthickness=0)
-        scrollbar = ttk.Scrollbar(container, orient='vertical', command=canvas.yview)
+        self.cards_frame = tk.Frame(master=canvas , bg=BG_PRIMARY)
+        self.cards_frame.bind(sequence='<Configure>', func=lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
         
-        self.cards_frame = tk.Frame(canvas, bg=BG_PRIMARY)
-        self.cards_frame.bind(
-            '<Configure>',
-            lambda e: canvas.configure(scrollregion=canvas.bbox('all'))
-        )
-        
-        canvas.create_window((0, 0), window=self.cards_frame, anchor='nw')
+        canvas.create_window((0,0) , window=self.cards_frame , anchor='nw')
         canvas.configure(yscrollcommand=scrollbar.set)
         
-        canvas.pack(side='left', fill='both', expand=True)
-        scrollbar.pack(side='right', fill='y')
-        
-        # Привязка колеса мыши к скроллу
-        canvas.bind_all('<MouseWheel>', lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), 'units'))
-        
-        # Загрузка данных и отрисовка карточек
-        products = get_catalog()
-        for product in products:
-            self.render_card(product)
+        def scroll_mouse(event):
+            if event.delta > 0:
+                canvas.yview_scroll(-1,'units')
+            else:
+                canvas.yview_scroll(1,'units')
+
+        canvas.pack(side='left',fill='both',expand=True)
+        scrollbar.pack(side='right',fill='y')
+        canvas.bind_all(sequence='<MouseWheel>',func=scroll_mouse)
+
+        cards = get_catalog()
+        for card in cards:
+            self.render_card(card)
     
     def render_card(self, product):
         """Одна карточка товара (пункты 3, 5, 6)"""
@@ -83,7 +79,7 @@ class CatalogWindow:
             bg=card_bg,
             relief='solid',
             borderwidth=1,
-            highlightbackground='#CCCCCC'
+            highlightbackground="#3C11B1"
         )
         card.pack(fill='x', padx=15, pady=8)
         
@@ -105,7 +101,7 @@ class CatalogWindow:
             text=f"{product.manufacturer} | {product.product_name}",
             font=FONT_BOLD,
             bg=card_bg,
-            anchor='w'
+            anchor='s'
         ).pack(fill='x', pady=(0, 8))
         
         # Категория
