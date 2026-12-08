@@ -3,9 +3,6 @@ from src.repository.db import db_connect
 from src.models.product import Product
 
 class ProductsRepository:
-    def __init__(self):
-        pass
-
     def get_products(self , last_id=0 , category=None , text_search = None , filter_price=None):
         conn = db_connect()
         sql = """SELECT p.product_id , p.category, p.product_name , p.description ,

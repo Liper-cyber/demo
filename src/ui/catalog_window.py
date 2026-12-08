@@ -129,7 +129,6 @@ class CatalogWindow:
             font=FONT,
             bg=card_bg,
             anchor='w',
-            justify='left',
             wraplength=550
         ).pack(fill='x', pady=(0, 5))
         

@@ -14,4 +14,3 @@ def apply_discount(price , produсt_id , ordered_product_id):
     if produсt_id not in ordered_product_id:
         return price * 0.75
     return price
-
