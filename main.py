@@ -1,10 +1,10 @@
 import tkinter as tk
-from src.ui.catalog_window import CatalogWindow
+from src.ui.login_window import LoginWindow
 
 
 def main():
     root = tk.Tk()
-    app = CatalogWindow(root)
+    app = LoginWindow(root)
     root.mainloop()
 
 

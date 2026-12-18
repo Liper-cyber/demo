@@ -2,21 +2,25 @@ import tkinter as tk
 from tkinter import ttk
 from PIL import Image , ImageTk
 import os
+from tkinter import messagebox
 from src.utils.image_loader import loader_image
 
 from src.services.catalog_service import get_catalog
+from src.services.permission_service import has_permission
 from src.utils.style import LOWCOUNT , ACENT , FONT ,BG_PRIMARY , BG_SECONDARY , FONT_PRICE , FONT_BOLD , FONT_TITLE
 
 class CatalogWindow:
-    def __init__(self , root: tk.Tk):
+    def __init__(self , root: tk.Tk , user=None):
         self.root = root
+        self.user = user
         self.root.title('Чудо обувь - Каталог')
         self.root.geometry("1000x750")
         self.root.configure(bg=BG_PRIMARY)
+        self.root.resizable(True , True)
         self.root.iconbitmap('resources/Чудо Обувь.ico')
 
         self.build_header()
-        self.catalog_build()
+        self.build_notebook()
     
     def build_header(self):
             """Шапка с логотипом и кнопками взаимодействия"""
@@ -31,9 +35,9 @@ class CatalogWindow:
             control_panel = tk.Frame(master=header, bg=BG_SECONDARY)
             control_panel.pack(side='left',fill='both',padx=10 , expand=True)
     
-            # Левая панель с ФИО
-            fio_user = 'Фамилия И.О.'
-            fio_role_txt = 'Роль Пользов'
+            # Левая панель с ФИО и ролью вошедшего пользователя
+            fio_user = self.user.full_name if self.user else 'Гость'
+            fio_role_txt = self.user.role_name if (self.user and self.user.role_name) else '—'
             fio_frame = tk.Frame(master=header , bg=BG_SECONDARY)
             fio_frame.pack(side='right',fill='y',padx=10)
             fio_name_user = tk.Label(master=fio_frame , bg=BG_SECONDARY , text=fio_user , font=FONT_BOLD)
@@ -41,9 +45,43 @@ class CatalogWindow:
             fio_role_user = tk.Label(master=fio_frame ,text=fio_role_txt ,font=FONT , bg=BG_SECONDARY)
             fio_role_user.pack(side='bottom')
     
-    def catalog_build(self):
+    def build_notebook(self):
+        """Вкладки приложения: каталог + ролевая тестовая вкладка."""
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.pack(fill='both' , expand=True)
+
+        tab_catalog = tk.Frame(self.notebook , bg=BG_PRIMARY)
+        self.notebook.add(tab_catalog , text='Каталог')
+        self._build_catalog(tab_catalog)
+
+        # Дополнительная вкладка доступна только ролям с разрешением 'test'
+        if has_permission(self.user.role_name if self.user else None , 'test'):
+            tab_test = tk.Frame(self.notebook , bg=BG_PRIMARY)
+            self.notebook.add(tab_test , text='Тест')
+            self._build_test_tab(tab_test)
+
+    def _build_test_tab(self , parent):
+        """Содержимое тестовой вкладки (кнопка «Тест»)."""
+        frame = tk.Frame(parent , bg=BG_PRIMARY)
+        frame.place(relx=0.5 , rely=0.5 , anchor='center')
+
+        tk.Label(frame , text="Тестовая функция" , font=FONT_TITLE , bg=BG_PRIMARY).pack(pady=(0 , 20))
+
+        btn = tk.Button(
+            frame , text="Тест" , font=FONT_BOLD ,
+            bg=ACENT , fg="#FFFFFF" , activebackground=ACENT , activeforeground="#FFFFFF" ,
+            relief='flat' , bd=0 , padx=30 , pady=8 , command=self._on_test
+        )
+        btn.pack()
+
+    def _on_test(self):
+        name = self.user.full_name if self.user else 'Гость'
+        role = self.user.role_name if (self.user and self.user.role_name) else '—'
+        messagebox.showinfo("Тест" , f"Выполнено!\n\nПользователь: {name}\nРоль: {role}")
+
+    def _build_catalog(self , parent):
         """Скроллируеммый каталог карточек"""
-        container = tk.Frame(self.root , bg=BG_PRIMARY)
+        container = tk.Frame(parent , bg=BG_PRIMARY)
         container.pack(fill='both' , expand=True)
        
         canvas = tk.Canvas(master=container , bg=BG_PRIMARY)

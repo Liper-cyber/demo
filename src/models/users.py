@@ -7,4 +7,10 @@ class User:
         self.middle_name = middle_name
 
         self.role_name = None
+
+    @property
+    def full_name(self):
+        """ФИО пользователя (только заполненные части)."""
+        parts = [self.last_name , self.first_name , self.middle_name]
+        return ' '.join(part for part in parts if part)
         
